@@ -5,8 +5,8 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --accent: #6d5dfc;
-  --accent-2: var(--accent);
+  --accent: #1f56d8;
+  --accent-2: #ff6b1a;
 
   --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -17,44 +17,44 @@
   --nav-height: 68px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  /* Light palette (default) */
-  --bg: #fafafa;
-  --bg-elev: #ffffff;
-  --bg-subtle: #f1f1f3;
-  --text: #0b0b10;
-  --text-2: #3f3f46;
-  --muted: #71717a;
-  --border: rgb(10 10 20 / 0.08);
-  --border-strong: rgb(10 10 20 / 0.14);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px -14px rgb(0 0 0 / 0.14);
-  --accent-text: color-mix(in oklab, var(--accent) 82%, black);
+  /* Light palette (default) — "sketchbook": warm paper + ink, matched to the
+     hero drawing. --bg is the drawing's exact paper color, so the artwork sits
+     on the page with no visible edge. */
+  --bg: #f1f0e6;
+  --bg-elev: #fbfaf4;
+  --bg-subtle: #e8e6d8;
+  --text: #121a3a;
+  --text-2: #3b4263;
+  --muted: #6b6f84;
+  --border: rgb(18 26 58 / 0.1);
+  --border-strong: rgb(18 26 58 / 0.18);
+  --shadow: 0 1px 0 rgb(18 26 58 / 0.04), 0 14px 30px -18px rgb(31 60 150 / 0.28);
+  --accent-text: color-mix(in oklab, var(--accent) 88%, black);
+  /* Darkened secondary so orange stays readable when used as text. */
+  --accent-2-text: color-mix(in oklab, var(--accent-2) 80%, black);
   color-scheme: light;
 }
 
+/* Optional dark palette — "night sketchbook" (only used if the theme toggle is
+   turned on in site.config.js, or defaultMode is "dark"/"system"). */
 [data-theme="dark"] {
-  --bg: #09090b;
-  --bg-elev: #111114;
-  --bg-subtle: #1a1a1e;
-  --text: #fafafa;
-  --text-2: #d4d4d8;
-  --muted: #a1a1aa;
-  --border: rgb(255 255 255 / 0.08);
-  --border-strong: rgb(255 255 255 / 0.14);
+  --bg: #0e1326;
+  --bg-elev: #151b33;
+  --bg-subtle: #1d2442;
+  --text: #f4f2e8;
+  --text-2: #d3d3dc;
+  --muted: #9a9db3;
+  --border: rgb(244 242 232 / 0.09);
+  --border-strong: rgb(244 242 232 / 0.16);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 36px -18px rgb(0 0 0 / 0.7);
-  --accent-text: color-mix(in oklab, var(--accent) 65%, white);
+  --accent-text: color-mix(in oklab, var(--accent) 55%, white);
+  --accent-2-text: color-mix(in oklab, var(--accent-2) 85%, white);
   color-scheme: dark;
 }
 
 :root {
-  --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 11%, transparent);
   --accent-border: color-mix(in oklab, var(--accent) 40%, transparent);
-}
-
-/* A second, hue-shifted accent for gradients — derived automatically. */
-@supports (color: oklch(from red l c h)) {
-  :root {
-    --accent-2: oklch(from var(--accent) calc(l + 0.06) c calc(h + 48));
-  }
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
@@ -104,7 +104,7 @@ button {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--accent) 30%, transparent);
+  background: color-mix(in oklab, var(--accent-2) 35%, transparent);
 }
 
 :focus-visible {
@@ -141,7 +141,10 @@ strong {
 
 .accent-text {
   color: var(--accent-text);
-  background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%);
+  background: linear-gradient(100deg, var(--accent-text) 5%, var(--accent-2-text) 95%);
+  /* Interpolating in OKLCH sweeps blue → pink → orange (like the shoelaces)
+     instead of going muddy in the middle. */
+  background: linear-gradient(100deg in oklch, var(--accent-text) 5%, var(--accent-2-text) 95%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

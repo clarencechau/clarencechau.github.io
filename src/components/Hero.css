@@ -84,11 +84,59 @@
 .hero__visual:hover .hero__photo {
   transform: rotate(0deg) scale(1.01);
 }
-.hero__photo img {
+.hero__photo img,
+.hero__photo video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 30%;
+}
+
+/* "drawing" style (hero.imageStyle): the art sits straight on the paper — no
+   frame, tilt or glow. The edges are feathered so any tiny color difference
+   between the video's paper and the page melts away. */
+.hero__visual--drawing {
+  max-width: 460px;
+}
+.hero__visual--drawing .hero__photo {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  overflow: visible;
+}
+/* Feathered edges + "darken" blending: the ink & colors stay put, while the
+   paper takes on whatever is behind it, so there's never a visible box. The
+   mask lives on the media itself (a mask on a wrapper would isolate it). */
+.hero__visual--drawing .hero__photo img,
+.hero__visual--drawing .hero__photo video {
+  mix-blend-mode: darken;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+/* Blending needs to reach the hero backdrop, so don't start a new layer here. */
+.hero__inner:has(.hero__visual--drawing) {
+  z-index: auto;
+}
+.hero__visual--drawing:hover .hero__photo {
+  transform: none;
+}
+/* On a dark page the paper can't blend in, so frame it like a sketchbook page. */
+[data-theme="dark"] .hero__visual--drawing .hero__photo img,
+[data-theme="dark"] .hero__visual--drawing .hero__photo video {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+[data-theme="dark"] .hero__visual--drawing .hero__photo {
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 40px 90px -40px color-mix(in oklab, var(--accent) 60%, transparent), var(--shadow);
 }
 
 .hero__chip {
@@ -123,8 +171,13 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--accent);
   color: #fff;
+}
+/* Alternate cobalt / orange, like the drawing. */
+.hero__chip--0 .hero__chip-icon,
+.hero__chip--3 .hero__chip-icon {
+  background: var(--accent-2);
 }
 /* Draggable cards: the float animation uses `transform`, the drag offset uses
    the separate `translate` property, so the two never fight each other. */
@@ -173,6 +226,48 @@
   right: max(-28px, calc(14px - var(--gutter)));
   bottom: 25%;
   animation-delay: -5.2s;
+}
+/* Spots for the drawing: tucked into the empty paper around the figure,
+   clear of the face, drink and shoes. */
+.hero__visual--drawing .hero__chip--0 {
+  left: -40px;
+  top: auto;
+  bottom: 0;
+}
+.hero__visual--drawing .hero__chip--1 {
+  right: max(-120px, calc(14px - var(--gutter)));
+  top: 5%;
+}
+.hero__visual--drawing .hero__chip--2 {
+  left: -70px;
+  top: -3%;
+}
+.hero__visual--drawing .hero__chip--3 {
+  right: max(-130px, calc(14px - var(--gutter)));
+  top: 33%;
+  bottom: auto;
+}
+/* Narrower desktops: not enough room to poke out on the right, so the wider
+   cards move to the open paper on the left and below the drawing. */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .hero__visual--drawing .hero__chip--0 {
+    left: auto;
+    right: max(-60px, calc(14px - var(--gutter)));
+    top: 33%;
+    bottom: auto;
+  }
+  .hero__visual--drawing .hero__chip--1 {
+    left: -90px;
+    right: auto;
+    top: auto;
+    bottom: 17%;
+  }
+  .hero__visual--drawing .hero__chip--3 {
+    left: -40px;
+    right: auto;
+    top: auto;
+    bottom: 0;
+  }
 }
 @keyframes float {
   50% {
@@ -244,6 +339,44 @@
   }
 }
 
+/* "paper": a faint dot grid and two soft washes of the drawing's colors. */
+.hero__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--text) 16%, transparent) 1px, transparent 1.6px);
+  background-size: 26px 26px;
+  background-position: center top;
+  mask-image: radial-gradient(ellipse 60% 70% at 22% 40%, #000 15%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 22% 40%, #000 15%, transparent 70%);
+}
+.hero__wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+}
+.hero__wash--1 {
+  width: 520px;
+  height: 420px;
+  top: -200px;
+  left: -180px;
+  background: var(--accent-2);
+  opacity: 0.16;
+}
+.hero__wash--2 {
+  width: 460px;
+  height: 360px;
+  left: 30%;
+  bottom: -260px;
+  background: var(--accent);
+  opacity: 0.1;
+}
+[data-theme="dark"] .hero__wash--1 {
+  opacity: 0.22;
+}
+[data-theme="dark"] .hero__wash--2 {
+  opacity: 0.28;
+}
+
 .hero__bg--video video {
   width: 100%;
   height: 100%;
@@ -252,6 +385,55 @@
 }
 
 /* ── Responsive ── */
+
+/* Drawing on tablets & phones: the art comes first (it's the hero picture),
+   then the intro, and the highlight cards flow as a row underneath instead of
+   floating over the illustration. */
+@media (max-width: 1199px) {
+  .hero__inner:has(.hero__visual--drawing) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .hero__inner:has(.hero__visual--drawing) .hero__copy {
+    width: 100%;
+    margin: 8px 0 22px;
+  }
+  .hero__visual--drawing {
+    display: contents;
+  }
+  /* Keep the color washes off the drawing when it sits at the top. */
+  .hero:has(.hero__visual--drawing) .hero__wash--1 {
+    top: 58%;
+    left: -220px;
+  }
+  .hero:has(.hero__visual--drawing) .hero__wash--2 {
+    left: auto;
+    right: -200px;
+    bottom: -220px;
+  }
+  .hero:has(.hero__visual--drawing) .hero__dots {
+    mask-image: radial-gradient(ellipse 80% 40% at 30% 85%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 40% at 30% 85%, #000 10%, transparent 70%);
+  }
+  .hero__visual--drawing .hero__photo {
+    order: -1;
+    width: min(320px, 72vw);
+    margin-inline: auto;
+  }
+  .hero__visual--drawing .hero__chip {
+    position: relative;
+    inset: auto;
+    order: 1;
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  .hero__visual--drawing .hero__chip small {
+    display: none;
+  }
+}
 
 @media (max-width: 900px) {
   .hero {

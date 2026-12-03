@@ -15,14 +15,17 @@
 const config = {
   // ── Look & feel ──────────────────────────────────────────────────────────
   theme: {
-    /** Any CSS color. Drives buttons, links, highlights, glow and the favicon. */
-    accent: "#6d5dfc",
+    /** Any CSS color. Drives buttons, links, highlights, glow and the favicon.
+     *  Cobalt blue, picked from the hair & chair in the hero drawing. */
+    accent: "#1f56d8",
+    /** Second color for gradients & small pops. Hoodie orange from the drawing. */
+    accentSecondary: "#ff6b1a",
     /** "light" | "dark" | "system" — what first-time visitors see. */
-    defaultMode: "system",
-    /** Let visitors flip between light & dark. */
-    showThemeToggle: true,
-    /** Hero backdrop: "aurora" | "grid" | "video" | "none" */
-    heroBackground: "aurora",
+    defaultMode: "light",
+    /** Let visitors flip between light & dark. Off = everyone sees defaultMode. */
+    showThemeToggle: false,
+    /** Hero backdrop: "paper" | "aurora" | "grid" | "video" | "none" */
+    heroBackground: "paper",
     /** Only used when heroBackground is "video". */
     heroVideo: "/videos/backgroundvideo2.mp4",
     /** Fade/slide sections in as you scroll (always off for reduced-motion users). */
@@ -68,10 +71,16 @@ const config = {
     headline: "Software engineer & *professional* badminton player.",
     tagline:
       "I build full-stack products at Shopify with Ruby, React and GraphQL — and spend the rest of my time chasing shuttles across Canada and beyond.",
-    image: "/images/hero.jpg",
-    imageAlt: "Clarence standing on a balcony by the ocean at night",
+    /** Optional looping video shown instead of the photo (muted, autoplay).
+     *  `image` is still used as its poster, for reduced-motion visitors and for
+     *  link previews. Set `imageStyle` to "drawing" for art on a paper background
+     *  (no frame), or "photo" for the tilted photo card. */
+    video: "/videos/hero-drawing.mp4",
+    image: "/images/hero-drawing.jpg",
+    imageStyle: "drawing",
+    imageAlt: "Illustration of Clarence in an orange hoodie, sitting on a blue folding chair and sipping an iced drink",
     /** Shape of the photo frame, e.g. "1 / 1" (square) or "4 / 5" (portrait). */
-    imageAspect: "4 / 5",
+    imageAspect: "3 / 4",
     /** Which part of the photo to keep when it's cropped to the frame (CSS object-position). */
     imagePosition: "50% 50%",
     /** Let visitors grab the floating cards and move them around (double-click resets). */

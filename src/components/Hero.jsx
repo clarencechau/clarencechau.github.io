@@ -15,6 +15,15 @@ function Backdrop() {
       </div>
     );
   }
+  if (heroBackground === "paper") {
+    return (
+      <div className="hero__bg hero__bg--paper" aria-hidden="true">
+        <div className="hero__dots" />
+        <div className="hero__wash hero__wash--1" />
+        <div className="hero__wash hero__wash--2" />
+      </div>
+    );
+  }
   return (
     <div className={`hero__bg hero__bg--${heroBackground}`} aria-hidden="true">
       <div className="hero__grid" />
@@ -29,6 +38,32 @@ function Backdrop() {
 }
 
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The hero picture: a looping muted video when `hero.video` is set, else the image. */
+function HeroMedia({ hero }) {
+  const [reduced] = useState(prefersReducedMotion);
+  const style = hero.imagePosition ? { objectPosition: hero.imagePosition } : undefined;
+  if (hero.video && !reduced) {
+    return (
+      <video
+        src={hero.video}
+        poster={hero.image}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        aria-label={hero.imageAlt ?? undefined}
+        style={style}
+      />
+    );
+  }
+  return <img src={hero.image} alt={hero.imageAlt ?? ""} fetchPriority="high" style={style} />;
+}
 
 /**
  * A floating card on the hero photo. When `draggable`, visitors can grab it and
@@ -163,14 +198,9 @@ export default function Hero() {
         </div>
 
         {hero.image && (
-          <div className="hero__visual">
+          <div className={`hero__visual hero__visual--${hero.imageStyle ?? "photo"}`}>
             <div className="hero__photo" style={hero.imageAspect ? { aspectRatio: hero.imageAspect } : undefined}>
-              <img
-                src={hero.image}
-                alt={hero.imageAlt ?? ""}
-                fetchPriority="high"
-                style={hero.imagePosition ? { objectPosition: hero.imagePosition } : undefined}
-              />
+              <HeroMedia hero={hero} />
             </div>
             {hero.highlights?.map((h, i) => (
               <HighlightCard

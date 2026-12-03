@@ -26,13 +26,16 @@ const sections = site.sections
   .map((id, i) => ({ id, index: i + 1, label: site[id].nav ?? id, Component: SECTIONS[id] }));
 
 export default function App() {
-  const theme = useTheme(site.theme.defaultMode);
+  const theme = useTheme(site.theme.defaultMode, site.theme.showThemeToggle);
   const active = useActiveSection(sections.map((s) => s.id));
   useRevealOnScroll(site.theme.animations);
 
   // Keep the accent in sync with the config while developing (hot reload).
   useEffect(() => {
     document.documentElement.style.setProperty("--accent", site.theme.accent);
+    if (site.theme.accentSecondary) {
+      document.documentElement.style.setProperty("--accent-2", site.theme.accentSecondary);
+    }
   }, []);
 
   // Browsers try to jump to a #hash before React has rendered — retry once mounted.

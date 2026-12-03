@@ -20,13 +20,14 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <style>
-      :root { --accent: %SITE_ACCENT%; }
+      :root { --accent: %SITE_ACCENT%; --accent-2: %SITE_ACCENT_2%; }
     </style>
     <!-- Apply the saved theme before first paint to avoid a flash. -->
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem("theme");
+          // Only honour a saved choice while visitors can actually change it.
+          var saved = %SITE_THEME_TOGGLE% ? localStorage.getItem("theme") : null;
           var mode = saved || "%SITE_DEFAULT_MODE%";
           if (mode === "system") {
             mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

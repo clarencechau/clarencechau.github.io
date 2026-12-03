@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 const systemMode = () =>
   window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
-export function useTheme(defaultMode = "system") {
+export function useTheme(defaultMode = "system", allowToggle = true) {
   const [mode, setMode] = useState(
     () => document.documentElement.dataset.theme || (defaultMode === "system" ? systemMode() : defaultMode),
   );
@@ -16,12 +16,12 @@ export function useTheme(defaultMode = "system") {
 
   // Follow the OS setting until the visitor picks a theme themselves.
   useEffect(() => {
-    if (localStorage.getItem("theme") || defaultMode !== "system") return;
+    if ((allowToggle && localStorage.getItem("theme")) || defaultMode !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => setMode(systemMode());
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, [defaultMode]);
+  }, [defaultMode, allowToggle]);
 
   const toggle = useCallback(() => {
     setMode((m) => {

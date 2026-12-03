@@ -20,10 +20,12 @@ function siteConfigHtml() {
         URL: escapeHtml(site.meta.url),
         IMAGE: escapeHtml(`${site.meta.url}${site.hero.image}`),
         ACCENT: escapeHtml(site.theme.accent),
+        ACCENT_2: escapeHtml(site.theme.accentSecondary ?? site.theme.accent),
+        THEME_TOGGLE: site.theme.showThemeToggle ? "true" : "false",
         DEFAULT_MODE: escapeHtml(site.theme.defaultMode),
         FAVICON: `data:image/svg+xml,${encodeURIComponent(faviconSvg(site.person.initials, site.theme.accent))}`,
       };
-      return html.replace(/%SITE_([A-Z_]+)%/g, (m, key) => values[key] ?? m);
+      return html.replace(/%SITE_([A-Z0-9_]+)%/g, (m, key) => values[key] ?? m);
     },
   };
 }
