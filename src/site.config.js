@@ -158,7 +158,7 @@ const config = {
         url: "https://www.shopify.com/ca",
         period: "", // e.g. "2025 — Present"
         description: "", // TODO: add a line about the Tax Calculations team
-        tags: ["Ruby", "React", "GraphQL"],
+        tags: ["Ruby", "React", "GraphQL", "TypeScript", "Rust"],
       },
       {
         role: "Software Engineer",
@@ -169,7 +169,7 @@ const config = {
         period: "", // e.g. "2024 — 2025"
         description:
           "Worked on the Shopify POS Design System (POS X). Heavily involved in major projects such as Polaris Web Components and Animations.",
-        tags: ["React Native", "TypeScript"],
+        tags: ["React Native", "TypeScript", "CSS"],
       },
       {
         role: "Data Engineer",
