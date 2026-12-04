@@ -45,7 +45,7 @@ export const DIFFICULTY = {
     smash: 0.22, drop: 0.35, aimAway: 0.6, err: 0.05, judgement: 0.9, whiff: 0.07, assist: false,
   },
   pro: {
-    label: "national team", speed: 5.6, accel: 24, reaction: 0.15, reach: 2.95,
+    label: "professional", speed: 5.6, accel: 24, reaction: 0.15, reach: 2.95,
     smash: 0.4, drop: 0.4, aimAway: 0.9, err: 0.03, judgement: 0.97, whiff: 0.025, assist: false,
   },
 };

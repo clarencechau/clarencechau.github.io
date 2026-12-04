@@ -319,7 +319,7 @@ export default function PlayApp() {
           <p className="play__lead">
             {result.won
               ? difficulty === "pro"
-                ? "You beat the national team level. Respect. 🫡"
+                ? "You beat me on professional. Respect. 🫡"
                 : `Not bad. Try “${DIFFICULTY[difficulty === "easy" ? "normal" : "pro"].label}” next?`
               : result.score.cpu - result.score.you <= 2
                 ? "So close. Run it back?"
