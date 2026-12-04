@@ -49,6 +49,10 @@ export default defineConfig({
     outDir: "dist",
     // Two pages: the site itself and the badminton game at /play/.
     rollupOptions: {
+      // Shared chunks get hash-only names, so a module's name (e.g. "analytics")
+      // can never end up in a URL that ad blockers block — that white-screened the
+      // site for visitors with blockers.
+      output: { chunkFileNames: "assets/c-[hash].js" },
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         play: fileURLToPath(new URL("./play/index.html", import.meta.url)),

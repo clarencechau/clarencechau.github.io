@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { track } from "../lib/analytics.js";
+import { track } from "../lib/tally.js";
 import "./Shuttle.css";
 
 /**

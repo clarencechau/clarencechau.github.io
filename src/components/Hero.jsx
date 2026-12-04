@@ -4,7 +4,7 @@ import Icon from "./Icon.jsx";
 import Rich from "../lib/rich.jsx";
 import Socials from "./Socials.jsx";
 import Shuttle from "./Shuttle.jsx";
-import { track } from "../lib/analytics.js";
+import { track } from "../lib/tally.js";
 import "./Hero.css";
 
 function Backdrop() {

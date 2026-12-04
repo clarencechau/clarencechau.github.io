@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import site from "../site.config.js";
 import { createGame, DIFFICULTY } from "./engine.js";
 import { clarenceHead, drawScene, layout, loadPoses } from "./draw.js";
-import { track } from "../lib/analytics.js";
+import { track } from "../lib/tally.js";
 import "./play.css";
 
 const cfg = site.play ?? {};

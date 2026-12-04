@@ -1,5 +1,7 @@
 /**
- * Tiny wrapper around GoatCounter (privacy-friendly analytics, no cookies).
+ * Tiny wrapper around GoatCounter (privacy-friendly visit counting, no cookies).
+ * (Deliberately NOT named analytics.js: ad blockers block such URLs, and in dev
+ * Vite serves each module at its own path.)
  * The counting script is added to each page at build time by vite.config.js
  * when site.analytics.goatcounter is set; locally nothing is sent.
  *

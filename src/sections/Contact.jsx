@@ -5,7 +5,7 @@ import Icon from "../components/Icon.jsx";
 import Socials from "../components/Socials.jsx";
 import Rich from "../lib/rich.jsx";
 import "./Contact.css";
-import { track } from "../lib/analytics.js";
+import { track } from "../lib/tally.js";
 
 function CopyEmail({ email }) {
   const [copied, setCopied] = useState(false);
