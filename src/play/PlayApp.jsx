@@ -5,10 +5,12 @@ import { clarenceHead, drawScene, layout, loadPoses } from "./draw.js";
 import "./play.css";
 
 const cfg = site.play ?? {};
-const POINTS = cfg.pointsToWin ?? 11;
+const POINT_OPTIONS = cfg.pointOptions ?? [3, 5, 11];
+const DEFAULT_POINTS = cfg.pointsToWin ?? 5;
+const POINTS_KEY = "play-points";
 const QUIPS = {
   start: ["ready when you are", "don't go easy on me"],
-  cpuPoint: ["too easy 😌", "ex-#1 in canada, remember?"],
+  cpuPoint: ["too easy 😌", "gotta be quicker than that"],
   playerPoint: ["ok ok, nice shot", "lucky…"],
   smash: ["SMASH 💥"],
   whiff: ["…i meant to do that"],
@@ -42,6 +44,14 @@ export default function PlayApp() {
       return "normal";
     }
   });
+  const [points, setPoints] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(POINTS_KEY));
+      return POINT_OPTIONS.includes(saved) ? saved : DEFAULT_POINTS;
+    } catch {
+      return DEFAULT_POINTS;
+    }
+  });
   const [score, setScore] = useState({ you: 0, cpu: 0 });
   const [yourServe, setYourServe] = useState(false);
   const [bubble, setBubble] = useState(null);
@@ -71,7 +81,7 @@ export default function PlayApp() {
     let cancelled = false; // React StrictMode runs this effect twice in dev
 
     const game = createGame({
-      pointsToWin: POINTS,
+      pointsToWin: DEFAULT_POINTS,
       onEvent: (e) => {
         if (e.type === "serve") setYourServe(e.server === "player");
         if (e.type === "hit") setYourServe(false);
@@ -108,7 +118,7 @@ export default function PlayApp() {
         import("./devBot.js").then(({ makeBot }) => {
           setTimeout(() => {
             if (cancelled) return;
-            startRef.current(q.get("level") || "normal");
+            startRef.current(q.get("level") || "normal", Number(q.get("points")) || undefined);
             const sc = q.get("score")?.split("-").map(Number);
             if (sc?.length === 2) game.state.score = { you: sc[0], cpu: sc[1] };
             const bot = makeBot(game);
@@ -181,15 +191,17 @@ export default function PlayApp() {
   }, []);
 
   const startRef = useRef(null);
-  const start = (diff = difficulty) => {
+  const start = (diff = difficulty, pts = points) => {
     setDifficulty(diff);
+    setPoints(pts);
     try {
       localStorage.setItem(DIFF_KEY, diff);
+      localStorage.setItem(POINTS_KEY, String(pts));
     } catch {}
     setScore({ you: 0, cpu: 0 });
     setResult(null);
     setScreen("playing");
-    gameRef.current.start(diff);
+    gameRef.current.start(diff, pts);
     setTimeout(() => sayRef.current(pickOne(QUIPS.start)), 300);
   };
   startRef.current = start;
@@ -215,7 +227,7 @@ export default function PlayApp() {
             </span>
           </div>
         )}
-        <span className="play__diff">{screen !== "menu" ? DIFFICULTY[difficulty].label : ""}</span>
+        <span className="play__diff">{screen !== "menu" ? `${DIFFICULTY[difficulty].label} · first to ${points}` : ""}</span>
       </header>
 
       {playing && yourServe && <p className="play__hint">your serve — swipe through the birdie</p>}
@@ -230,9 +242,26 @@ export default function PlayApp() {
         <div className="play__panel card">
           <h1 className="play__title">challenge clarence 🏸</h1>
           <p className="play__lead">
-            First to {POINTS}. Your mouse is the racket — <b>swipe through the birdie</b> to hit it. The direction and
-            speed of your swing decide where it goes.
+            Your mouse is the racket — <b>swipe through the birdie</b> to hit it. The direction and speed of your swing
+            decide where it goes.
           </p>
+          <div className="play__option">
+            <span className="play__option-label">first to</span>
+            <div className="play__levels play__levels--points" role="radiogroup" aria-label="Points to win">
+              {POINT_OPTIONS.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="radio"
+                  aria-checked={points === n}
+                  className={`play__level ${points === n ? "is-active" : ""}`}
+                  onClick={() => setPoints(n)}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="play__levels" role="radiogroup" aria-label="Difficulty">
             {Object.entries(DIFFICULTY).map(([key, d]) => (
               <button
@@ -270,7 +299,9 @@ export default function PlayApp() {
               ? difficulty === "pro"
                 ? "You beat the national team level. Respect. 🫡"
                 : `Not bad. Try “${DIFFICULTY[difficulty === "easy" ? "normal" : "pro"].label}” next?`
-              : "Former #1 in Canada, after all. Run it back?"}
+              : result.score.cpu - result.score.you <= 2
+                ? "So close. Run it back?"
+                : "Too easy. Run it back?"}
             {result.longestRally > 2 && ` Longest rally: ${result.longestRally} shots.`}
           </p>
           <div className="play__actions">
@@ -278,7 +309,7 @@ export default function PlayApp() {
               rematch
             </button>
             <button type="button" className="btn btn--ghost" onClick={() => setScreen("menu")}>
-              change difficulty
+              change settings
             </button>
             <a href="/" className="btn btn--ghost">
               back to site

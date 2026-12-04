@@ -89,7 +89,7 @@ const config = {
     /** Click the drawing and it says one of these (in order). Remove to turn off. */
     quips: [
       "hi! 👋 thanks for stopping by",
-      "ex-#1 in canada 🏸",
+      "fancy a game? hit “challenge me” 🏸",
       "currently writing tax code at shopify",
       "psst… the birdie is hittable",
       "ok, back to my drink",
@@ -116,11 +116,13 @@ const config = {
 
   // ── "Challenge me" badminton game (clarencechau.com/play/) ───────────────
   play: {
-    pointsToWin: 11,
+    /** Game lengths to choose from ("first to …"), and the default. */
+    pointOptions: [3, 5, 11],
+    pointsToWin: 5,
     /** Things you say during a game (one is picked at random). */
     quips: {
       start: ["ready when you are", "don't go easy on me", "loser buys bubble tea"],
-      cpuPoint: ["too easy 😌", "ex-#1 in canada, remember?", "gotta be quicker than that", "that's what i do at nationals"],
+      cpuPoint: ["too easy 😌", "gotta be quicker than that", "is that all you've got?", "that's what i do at nationals", "you'll get the next one… maybe"],
       playerPoint: ["ok ok, nice shot", "lucky…", "wow. respect 🫡", "didn't see that coming"],
       smash: ["SMASH 💥", "had to 😤"],
       whiff: ["…i meant to do that", "sun was in my eyes"],

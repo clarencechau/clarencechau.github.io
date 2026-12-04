@@ -146,7 +146,8 @@ function segSegDistance(p1, p2, q1, q2) {
  *   render(game, realDt)   — optional draw callback (the canvas renderer)
  * Returns controls: start(difficulty), step(realDt), setPointer(...), etc.
  */
-export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
+export function createGame({ pointsToWin: defaultPoints = 11, onEvent = () => {} } = {}) {
+  let pointsToWin = defaultPoints;
   const g = {
     running: false,
     paused: false,
@@ -207,7 +208,9 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     emit({ type: "serve", server: g.server });
   }
 
-  function start(diffKey = "normal") {
+  function start(diffKey = "normal", points = pointsToWin) {
+    pointsToWin = Math.max(1, Math.round(points)) || defaultPoints;
+    g.pointsToWin = pointsToWin;
     g.diffKey = DIFFICULTY[diffKey] ? diffKey : "normal";
     g.diff = DIFFICULTY[g.diffKey];
     g.score = { you: 0, cpu: 0 };

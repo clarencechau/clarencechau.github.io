@@ -162,6 +162,26 @@
   border-radius: 999px;
   background: var(--bg-subtle);
 }
+.play__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.play__option-label {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  color: var(--muted);
+}
+.play__option .play__levels {
+  margin-bottom: 0;
+}
+.play__levels--points .play__level {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
 .play__level {
   border: 0;
   padding: 8px 14px;
