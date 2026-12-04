@@ -28,6 +28,20 @@ const readBest = () => {
   }
 };
 
+/** Short ink strokes radiating from the hit point (drawn once, reused). */
+const IMPACT_SVG = (() => {
+  const lines = [];
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + 0.3;
+    const r1 = 13;
+    const r2 = i % 2 ? 19 : 22;
+    const p = (r) => `${(24 + Math.cos(a) * r).toFixed(1)} ${(24 + Math.sin(a) * r).toFixed(1)}`;
+    lines.push(`M${p(r1)}L${p(r2)}`);
+  }
+  return `<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="${lines.join("")}"/></svg>`;
+})();
+
 /** Distance from point (px,py) to segment (ax,ay)-(bx,by). */
 function segmentDistance(ax, ay, bx, by, px, py) {
   const dx = bx - ax;
@@ -219,11 +233,15 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
       );
       const layer = layerRef.current;
       if (!layer) return;
+      // A few short ink "impact lines" right where it was hit. Positioned with
+      // left/top (not transform) so the pop animation scales it in place.
       const pop = document.createElement("span");
       pop.className = "shuttle__pop";
-      pop.style.transform = `translate(${x}px, ${y}px)`;
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      pop.innerHTML = IMPACT_SVG;
       layer.appendChild(pop);
-      setTimeout(() => pop.remove(), 500);
+      setTimeout(() => pop.remove(), 400);
     };
 
     const hit = (vx, vy, now) => {

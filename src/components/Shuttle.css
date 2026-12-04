@@ -47,27 +47,25 @@
   opacity: 0.45;
 }
 
-/* Little ink "thwack" where the shuttle was hit */
+/* Little ink "thwack" lines where the shuttle was hit */
 .shuttle__pop {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
-  border-radius: 50%;
-  background: repeating-conic-gradient(var(--accent-2) 0 5deg, transparent 5deg 30deg);
-  mask: radial-gradient(circle, transparent 42%, #000 43% 70%, transparent 71%);
-  -webkit-mask: radial-gradient(circle, transparent 42%, #000 43% 70%, transparent 71%);
-  animation: shuttle-pop 0.45s ease-out forwards;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  color: var(--accent);
+  animation: shuttle-pop 0.32s ease-out forwards;
+}
+.shuttle__pop svg {
+  display: block;
 }
 @keyframes shuttle-pop {
   from {
-    scale: 0.4;
+    scale: 0.6;
     opacity: 1;
   }
   to {
-    scale: 1.5;
+    scale: 1.2;
     opacity: 0;
   }
 }
