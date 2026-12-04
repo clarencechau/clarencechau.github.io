@@ -120,3 +120,13 @@
     display: none;
   }
 }
+
+/* Résumé button in the top bar (hidden on small screens, where it's in the menu) */
+.nav__resume {
+  gap: 6px;
+}
+@media (max-width: 860px) {
+  .nav__resume {
+    display: none;
+  }
+}

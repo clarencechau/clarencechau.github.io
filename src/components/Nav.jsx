@@ -33,6 +33,18 @@ export default function Nav({ links, active, theme }) {
         </nav>
 
         <div className="nav__actions">
+          {person.resume && (
+            <a
+              href={person.resume}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn--ghost btn--sm nav__resume"
+              data-goatcounter-click="click/resume"
+              data-goatcounter-title="Résumé (top bar)"
+            >
+              <Icon name="resume" size={16} /> Résumé
+            </a>
+          )}
           {site.theme.showThemeToggle && (
             <button
               type="button"
@@ -65,6 +77,19 @@ export default function Nav({ links, active, theme }) {
               <Icon name="arrow-right" />
             </a>
           ))}
+          {person.resume && (
+            <a
+              href={person.resume}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setOpen(false)}
+              data-goatcounter-click="click/resume"
+              data-goatcounter-title="Résumé (mobile menu)"
+            >
+              Résumé
+              <Icon name="resume" />
+            </a>
+          )}
           <div className="nav__panel-socials">
             {socials.map((s) => (
               <a key={s.url} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} className="icon-btn">

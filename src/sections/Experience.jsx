@@ -8,7 +8,26 @@ export default function Experience({ id, index }) {
   const e = site.experience;
 
   return (
-    <Section id={id} index={index} eyebrow={e.eyebrow} title={e.title}>
+    <Section
+      id={id}
+      index={index}
+      eyebrow={e.eyebrow}
+      title={e.title}
+      aside={
+        site.person.resume && (
+          <a
+            href={site.person.resume}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn--ghost btn--sm"
+            data-goatcounter-click="click/resume"
+            data-goatcounter-title="Résumé (experience)"
+          >
+            <Icon name="resume" /> Download résumé
+          </a>
+        )
+      }
+    >
       <ol className="timeline">
         {e.items.map((job) => (
           <li key={`${job.company}-${job.role}-${job.team ?? ""}`} className="job reveal">

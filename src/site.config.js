@@ -59,7 +59,8 @@ const config = {
     status: "Currently in Toronto, ON",
     avatar: "/images/profile.jpg",
     email: "clarence.comsci@gmail.com",
-    /** Drop a PDF in /public and point to it, e.g. "/resume.pdf". */
+    /** Drop a PDF in /public and point to it, e.g. "/Clarence-Chau-Resume.pdf".
+     *  Shows a "Résumé" button in the top bar and next to "Where I've worked". */
     resume: null,
   },
 
@@ -115,7 +116,7 @@ const config = {
     buttons: [
       { label: "See my work", href: "#experience", primary: true },
       { label: "Get in touch", href: "#contact" },
-      { label: "Challenge me 🏸", href: "/play/", variant: "challenge", track: "click/challenge-me" },
+      { label: "Challenge me 🏸", href: "/play/", variant: "challenge", track: "click/challenge-me", note: "i dare you" },
     ],
   },
 

@@ -65,9 +65,84 @@
   background: color-mix(in oklab, var(--accent-2) 8%, var(--bg-elev));
   box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent-2) 25%, transparent);
 }
+/* Handwritten note + squiggly arrow pointing at a hero button (hero.buttons[].note) */
+.btn-noted {
+  position: relative;
+  display: inline-flex;
+}
+.btn-note {
+  position: absolute;
+  left: calc(100% - 40px);
+  bottom: calc(100% - 10px);
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+  color: var(--accent-2-text);
+}
+.btn-note__arrow {
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-note__arrow path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  animation: note-draw 0.9s cubic-bezier(0.55, 0.1, 0.25, 1) 1.1s forwards;
+}
+.btn-note__arrow .btn-note__head {
+  animation-duration: 0.25s;
+  animation-delay: 1.95s;
+}
+.btn-note__text {
+  margin: -16px 0 0 2px;
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  line-height: 1;
+  white-space: nowrap;
+  rotate: -6deg;
+  opacity: 0;
+  animation: note-fade 0.4s ease 0.9s forwards;
+}
+.btn-noted:hover .btn-note__arrow {
+  animation: note-wiggle 0.5s ease-in-out;
+}
+@keyframes note-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes note-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes note-wiggle {
+  30% {
+    translate: -3px 2px;
+  }
+  60% {
+    translate: 1px -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-note__arrow path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .btn-note__text {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 /* The game is built for bigger screens; phones get the hittable birdie instead. */
 @media (max-width: 599px), (max-height: 500px) and (pointer: coarse) {
-  .btn--challenge {
+  .btn--challenge,
+  .btn-noted--challenge {
     display: none;
   }
 }

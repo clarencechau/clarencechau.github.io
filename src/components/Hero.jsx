@@ -203,22 +203,33 @@ export default function Hero() {
           </p>
 
           <div className="hero__buttons">
-            {hero.buttons.map((b) => (
-              <a
-                key={b.label}
-                href={b.href}
-                className={`btn ${b.primary ? "btn--primary" : "btn--ghost"}${b.variant ? ` btn--${b.variant}` : ""}`}
-                {...(b.track && { "data-goatcounter-click": b.track, "data-goatcounter-title": b.label })}
-              >
-                {b.label}
-                {b.primary && <Icon name="arrow-right" />}
-              </a>
-            ))}
-            {person.resume && (
-              <a href={person.resume} className="btn btn--ghost" target="_blank" rel="noreferrer">
-                <Icon name="resume" /> Résumé
-              </a>
-            )}
+            {hero.buttons.map((b) => {
+              const link = (
+                <a
+                  key={b.label}
+                  href={b.href}
+                  className={`btn ${b.primary ? "btn--primary" : "btn--ghost"}${b.variant ? ` btn--${b.variant}` : ""}`}
+                  {...(b.track && { "data-goatcounter-click": b.track, "data-goatcounter-title": b.label })}
+                >
+                  {b.label}
+                  {b.primary && <Icon name="arrow-right" />}
+                </a>
+              );
+              if (!b.note) return link;
+              // A handwritten note with a squiggly arrow pointing at the button.
+              return (
+                <span key={b.label} className={`btn-noted${b.variant ? ` btn-noted--${b.variant}` : ""}`}>
+                  {link}
+                  <span className="btn-note" aria-hidden="true">
+                    <svg className="btn-note__arrow" viewBox="0 0 70 56" width="84" height="67">
+                      <path pathLength="1" d="M66 6 C52 2 44 14 50 22 C56 30 66 22 58 16 C48 9 34 24 30 34 C26 43 18 48 7 50" />
+                      <path pathLength="1" className="btn-note__head" d="M15 43 L6 50.5 L17 54" />
+                    </svg>
+                    <span className="btn-note__text">{b.note}</span>
+                  </span>
+                </span>
+              );
+            })}
           </div>
 
           <Socials />
