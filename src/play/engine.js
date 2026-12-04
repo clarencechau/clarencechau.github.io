@@ -309,7 +309,12 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     let angle = angleDeg;
     let v = solveSpeed(from, targetX, angle, -1);
     if (v === null) {
-      const fallbacks = kind.startsWith("serve") ? [angleDeg + 4, angleDeg + 8, 22, 28] : [angleDeg + 8, 30, 45, 58, 68];
+      const fallbacks =
+        kind === "serve-high"
+          ? [angleDeg + 4, angleDeg - 6, 50, 65]
+          : kind.startsWith("serve")
+            ? [angleDeg + 4, angleDeg + 8, 22, 28]
+            : [angleDeg + 8, 30, 45, 58, 68];
       for (const a of fallbacks) {
         v = solveSpeed(from, targetX, a, -1);
         if (v !== null) {
@@ -340,10 +345,11 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     if (kind === "smash") emit({ type: "smash" });
   }
 
-  /** Low serves only: a short serve that skims the net, or a fast flat serve to the back. */
+  /** Mixes it up, a third each: a high serve to the back, a fast flat serve, or a short serve that skims the net. */
   function cpuServe() {
-    const flat = Math.random() < (g.diffKey === "easy" ? 0.35 : 0.45);
-    if (flat) cpuLaunch(rand(-6.3, -5.5), rand(13, 19), "serve-flat", 0.3);
+    const r = Math.random();
+    if (r < 1 / 3) cpuLaunch(rand(-6.2, -5.6), rand(46, 53), "serve-high", 0.25);
+    else if (r < 2 / 3) cpuLaunch(rand(-6.3, -5.5), rand(13, 19), "serve-flat", 0.3);
     else cpuLaunch(rand(-2.75, -2.3), rand(13, 19), "serve-short", 0.16);
   }
 

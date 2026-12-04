@@ -9,6 +9,7 @@ const ORANGE = "#ff6b1a";
 const SKIN = "#fccaa6";
 const PAPER = "#fbfaf4";
 const PINK = "#ff5fa2";
+const GREEN = "#4fa544"; // the leaf in the drink, from the hero drawing
 const TEXT = "#121a3a";
 const MUTED = "#6b6f84";
 const HAND = '"Caveat Variable", "Caveat", cursive';
@@ -57,7 +58,35 @@ export function drawScene(ctx, g, view, now, poseImages = {}) {
 /* ── court & net ── */
 
 function drawCourt(ctx, X, Y, s, W, gy) {
-  // floor: a hand-drawn line with a little hatching underneath
+  const left = X(-COURT.half);
+  const right = X(COURT.half);
+  const mat = Math.max(10, s * 0.2); // depth of the court mat below the floor line
+
+  // The court itself: a soft green mat between the baselines.
+  ctx.save();
+  ctx.fillStyle = GREEN;
+  ctx.globalAlpha = 0.16;
+  ctx.beginPath();
+  ctx.roundRect(left, gy - 1, right - left, mat, [0, 0, 6, 6]);
+  ctx.fill();
+  // a fainter glow just above the floor so "in" reads at a glance
+  const glow = ctx.createLinearGradient(0, gy - s * 0.5, 0, gy);
+  glow.addColorStop(0, "rgba(79, 165, 68, 0)");
+  glow.addColorStop(1, "rgba(79, 165, 68, 0.1)");
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = glow;
+  ctx.fillRect(left, gy - s * 0.5, right - left, s * 0.5);
+  // mat edge
+  ctx.strokeStyle = GREEN;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = Math.max(1.5, s * 0.018);
+  ctx.beginPath();
+  ctx.moveTo(left, gy + mat);
+  ctx.lineTo(right, gy + mat);
+  ctx.stroke();
+  ctx.restore();
+
+  // floor: a hand-drawn line, with hatching outside the court
   ctx.strokeStyle = INK;
   ctx.lineWidth = Math.max(2, s * 0.035);
   ctx.beginPath();
@@ -68,6 +97,7 @@ function drawCourt(ctx, X, Y, s, W, gy) {
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   for (let x = -20; x < W; x += 14) {
+    if (x + 10 > left && x < right) continue;
     ctx.moveTo(x, gy + 6);
     ctx.lineTo(x + 10, gy + 16);
   }
@@ -77,10 +107,19 @@ function drawCourt(ctx, X, Y, s, W, gy) {
   // court markings: baselines and short service lines as ticks on the floor
   const tick = (x, h, a) => {
     ctx.globalAlpha = a;
+    ctx.strokeStyle = INK;
     ctx.lineWidth = Math.max(1.5, s * 0.022);
     ctx.beginPath();
     ctx.moveTo(X(x), gy - h);
     ctx.lineTo(X(x), gy + 4);
+    ctx.stroke();
+    // painted line on the mat
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = PAPER;
+    ctx.lineWidth = Math.max(2, s * 0.03);
+    ctx.beginPath();
+    ctx.moveTo(X(x), gy + 4);
+    ctx.lineTo(X(x), gy + mat - 2);
     ctx.stroke();
   };
   for (const side of [-1, 1]) {
