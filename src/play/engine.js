@@ -16,12 +16,15 @@ export const COURT = {
 };
 
 // Shuttle aerodynamics: real shuttles have a terminal velocity of ~6.8 m/s.
+// Slightly heavier here so it doesn't hang in the air as long.
 const GRAVITY = 9.81;
-const TERMINAL = 6.8;
+const TERMINAL = 7.4;
 const DRAG = GRAVITY / (TERMINAL * TERMINAL);
 
-/** The world runs in gentle slow-motion so it's playable with a mouse. */
-export const TIME_SCALE = 0.62;
+/** The world runs in slight slow-motion so it's playable with a mouse. */
+export const TIME_SCALE = 0.82;
+/** Swing → shot power. Scaled with TIME_SCALE so a given swipe hits about as hard. */
+const POWER = 0.9 * (TIME_SCALE / 0.62);
 
 /** How close (m) the racket head must pass to the shuttle to hit it. */
 const HIT_RADIUS = 0.38;
@@ -279,7 +282,7 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     dy = dy * 0.72 + Math.sin(0.7) * 0.28;
     if (dx < 0.25) dx = 0.25;
     let angle = Math.atan2(dy, dx);
-    let speed = clamp(sp * 0.9, 9, 80);
+    let speed = clamp(sp * POWER, 9, 80);
     // Never let a real swing plop down on your own side: if this shot wouldn't
     // reach the net, flatten it towards 35° and add a bit of pace until it does.
     // (Hitting it into the net or out is still on you.)
@@ -299,14 +302,15 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     c.misjudge = Math.random() > g.diff.judgement;
   }
 
-  function cpuLaunch(targetX, angleDeg, kind) {
+  function cpuLaunch(targetX, angleDeg, kind, errScale = 1) {
     const sh = g.shuttle;
     const c = g.cpu;
     const from = { x: sh.x, y: sh.y };
     let angle = angleDeg;
     let v = solveSpeed(from, targetX, angle, -1);
     if (v === null) {
-      for (const a of [angleDeg + 8, 30, 45, 58, 68]) {
+      const fallbacks = kind.startsWith("serve") ? [angleDeg + 4, angleDeg + 8, 22, 28] : [angleDeg + 8, 30, 45, 58, 68];
+      for (const a of fallbacks) {
         v = solveSpeed(from, targetX, a, -1);
         if (v !== null) {
           angle = a;
@@ -319,15 +323,16 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
       angle = 50;
     }
     // Human error: a little noise on every shot.
-    v *= 1 + gauss() * g.diff.err;
-    angle += gauss() * g.diff.err * 35;
+    const err = g.diff.err * errScale;
+    v *= 1 + gauss() * err;
+    angle += gauss() * err * 35;
     const a = (angle * Math.PI) / 180;
     c.swing = 1;
     c.swingKind = sh.y > 1.35 ? "high" : "low";
     if (sh.y > 2.1) c.jumpV = Math.max(c.jumpV, 2.4);
+    c.lastShot = kind;
     launch(-Math.cos(a) * v, Math.sin(a) * v, "cpu");
     c.plan = null;
-    c.lastShot = kind;
     if (g.diff.assist) {
       const p = simulate(sh, 6, 1 / 90);
       if (p.end === "land" && p.x < 0) g.predict = p.x;
@@ -335,10 +340,11 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     if (kind === "smash") emit({ type: "smash" });
   }
 
+  /** Low serves only: a short serve that skims the net, or a fast flat serve to the back. */
   function cpuServe() {
-    const high = Math.random() < (g.diffKey === "pro" ? 0.45 : 0.7);
-    if (high) cpuLaunch(rand(-6.4, -5.9), rand(55, 62), "serve");
-    else cpuLaunch(rand(-2.7, -2.2), rand(14, 22), "serve");
+    const flat = Math.random() < (g.diffKey === "easy" ? 0.35 : 0.45);
+    if (flat) cpuLaunch(rand(-6.3, -5.5), rand(13, 19), "serve-flat", 0.3);
+    else cpuLaunch(rand(-2.75, -2.3), rand(13, 19), "serve-short", 0.16);
   }
 
   function cpuHit() {
@@ -357,11 +363,11 @@ export function createGame({ pointsToWin = 11, onEvent = () => {} } = {}) {
     const kind = pick(options);
     const shots = {
       smash: () => [rand(-5.6, -3.2), rand(-18, -8)],
-      clear: () => [rand(-6.4, -5.6), rand(38, 52)],
+      clear: () => [rand(-6.4, -5.6), rand(30, 42)],
       drop: () => [rand(-2.4, -1.3), hy > 2 ? rand(-4, 8) : rand(10, 25)],
       drive: () => [rand(-5.4, -3.8), rand(2, 9)],
-      net: () => [rand(-1.6, -0.7), rand(35, 55)],
-      lift: () => [rand(-6.3, -5.4), rand(55, 65)],
+      net: () => [rand(-1.6, -0.7), rand(30, 48)],
+      lift: () => [rand(-6.3, -5.4), rand(42, 55)],
     };
     const [tx, ang] = shots[kind]();
     cpuLaunch(tx, ang, kind);
