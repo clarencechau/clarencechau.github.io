@@ -61,7 +61,7 @@ const config = {
     email: "clarence.comsci@gmail.com",
     /** Drop a PDF in /public and point to it, e.g. "/Clarence-Chau-Resume.pdf".
      *  Shows a "Résumé" button in the top bar and next to "Where I've worked". */
-    resume: null,
+    resume: "/Clarence-Chau-Resume.pdf",
   },
 
   socials: [
