@@ -10,19 +10,21 @@
   padding-right: env(safe-area-inset-right, 0px);
   border-bottom: 1px solid transparent;
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease,
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0s;
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease, visibility 0s linear 0s;
 }
-/* Tucked away while scrolling down on phones (see useHideOnScroll). Slides up,
-   then is fully hidden: Safari draws page content under the status bar, so
-   "just above the screen" can still be visible there. */
+/* Tucked away while scrolling down on phones (see useHideOnScroll). It slides
+   up and fades out together: Safari draws page content under the status bar,
+   so a bar that only slides up stays visible there until it's switched off. */
 .nav--hidden {
   transform: translateY(-100%);
+  opacity: 0;
   visibility: hidden;
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease,
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.35s;
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.28s ease, visibility 0s linear 0.35s;
 }
 .nav--hidden:focus-within {
   transform: none;
+  opacity: 1;
   visibility: visible;
 }
 .nav--solid {
