@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   min-height: min(100svh, 940px);
-  padding: calc(var(--nav-height) + 64px) 0 88px;
+  padding: calc(var(--nav-height) + env(safe-area-inset-top, 0px) + 64px) 0 88px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -578,7 +578,7 @@
 @media (max-width: 900px) {
   .hero {
     min-height: 0;
-    padding: calc(var(--nav-height) + 40px) 0 64px;
+    padding: calc(var(--nav-height) + env(safe-area-inset-top, 0px) + 40px) 0 64px;
   }
   .hero__inner {
     grid-template-columns: 1fr;

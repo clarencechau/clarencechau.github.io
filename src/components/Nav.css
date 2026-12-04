@@ -2,16 +2,28 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: 50;
+  /* On iPhones the page runs under the status bar / Dynamic Island
+     (viewport-fit=cover): the bar's background reaches up there too, and its
+     contents sit just below it. Zero everywhere else. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   border-bottom: 1px solid transparent;
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease,
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0s;
 }
-/* Slid away while scrolling down on phones (see useHideOnScroll) */
+/* Tucked away while scrolling down on phones (see useHideOnScroll). Slides up,
+   then is fully hidden: Safari draws page content under the status bar, so
+   "just above the screen" can still be visible there. */
 .nav--hidden {
   transform: translateY(-100%);
+  visibility: hidden;
+  transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease,
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.35s;
 }
 .nav--hidden:focus-within {
   transform: none;
+  visibility: visible;
 }
 .nav--solid {
   background: color-mix(in oklab, var(--bg) 78%, transparent);
@@ -85,7 +97,7 @@
 }
 
 .nav__panel {
-  max-height: calc(100svh - var(--nav-height));
+  max-height: calc(100svh - var(--nav-height) - env(safe-area-inset-top, 0px));
   overflow-y: auto;
 }
 .nav__panel nav {
