@@ -68,6 +68,7 @@ export default function PlayApp() {
     const ctx = canvas.getContext("2d");
     const poses = loadPoses(cfg.poses);
     let lastPointQuip = 0;
+    let cancelled = false; // React StrictMode runs this effect twice in dev
 
     const game = createGame({
       pointsToWin: POINTS,
@@ -106,6 +107,7 @@ export default function PlayApp() {
       if (q.has("bot")) {
         import("./devBot.js").then(({ makeBot }) => {
           setTimeout(() => {
+            if (cancelled) return;
             startRef.current(q.get("level") || "normal");
             const sc = q.get("score")?.split("-").map(Number);
             if (sc?.length === 2) game.state.score = { you: sc[0], cpu: sc[1] };
@@ -169,6 +171,7 @@ export default function PlayApp() {
     raf = requestAnimationFrame(frame);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("pointermove", onMove);
@@ -264,7 +267,9 @@ export default function PlayApp() {
           </p>
           <p className="play__lead">
             {result.won
-              ? `Not bad. Try “${DIFFICULTY[difficulty === "easy" ? "normal" : "pro"].label}” next?`
+              ? difficulty === "pro"
+                ? "You beat the national team level. Respect. 🫡"
+                : `Not bad. Try “${DIFFICULTY[difficulty === "easy" ? "normal" : "pro"].label}” next?`
               : "Former #1 in Canada, after all. Run it back?"}
             {result.longestRally > 2 && ` Longest rally: ${result.longestRally} shots.`}
           </p>

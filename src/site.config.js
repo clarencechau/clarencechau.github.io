@@ -110,7 +110,7 @@ const config = {
     buttons: [
       { label: "See my work", href: "#experience", primary: true },
       { label: "Get in touch", href: "#contact" },
-      { label: "Challenge me 🏸", href: "/play/" },
+      { label: "Challenge me 🏸", href: "/play/", variant: "challenge" },
     ],
   },
 

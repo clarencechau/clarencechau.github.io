@@ -202,7 +202,11 @@ export default function Hero() {
 
           <div className="hero__buttons">
             {hero.buttons.map((b) => (
-              <a key={b.label} href={b.href} className={`btn ${b.primary ? "btn--primary" : "btn--ghost"}`}>
+              <a
+                key={b.label}
+                href={b.href}
+                className={`btn ${b.primary ? "btn--primary" : "btn--ghost"}${b.variant ? ` btn--${b.variant}` : ""}`}
+              >
                 {b.label}
                 {b.primary && <Icon name="arrow-right" />}
               </a>

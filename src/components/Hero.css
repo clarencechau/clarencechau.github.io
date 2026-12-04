@@ -58,6 +58,19 @@
   color: var(--text-2);
 }
 
+/* "Challenge me" — the badminton game. Orange ink so it stands out. */
+.btn--challenge {
+  border: 1.5px solid var(--accent-2);
+  color: var(--accent-2-text);
+  background: color-mix(in oklab, var(--accent-2) 8%, var(--bg-elev));
+  box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent-2) 25%, transparent);
+}
+.btn--challenge:hover {
+  border-color: var(--accent-2);
+  background: color-mix(in oklab, var(--accent-2) 16%, var(--bg-elev));
+  transform: translateY(-1px) rotate(-1deg);
+}
+
 .hero__buttons {
   display: flex;
   flex-wrap: wrap;
