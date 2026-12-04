@@ -89,7 +89,7 @@ const config = {
     /** Click the drawing and it says one of these (in order). Remove to turn off. */
     quips: [
       "hi! 👋 thanks for stopping by",
-      "fancy a game? hit “challenge me” 🏸",
+      "fancy a game? 🏸",
       "currently writing tax code at shopify",
       "psst… the birdie is hittable",
       "ok, back to my drink",

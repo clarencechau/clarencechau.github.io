@@ -65,6 +65,12 @@
   background: color-mix(in oklab, var(--accent-2) 8%, var(--bg-elev));
   box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent-2) 25%, transparent);
 }
+/* The game is built for bigger screens; phones get the hittable birdie instead. */
+@media (max-width: 599px), (max-height: 500px) and (pointer: coarse) {
+  .btn--challenge {
+    display: none;
+  }
+}
 .btn--challenge:hover {
   border-color: var(--accent-2);
   background: color-mix(in oklab, var(--accent-2) 16%, var(--bg-elev));

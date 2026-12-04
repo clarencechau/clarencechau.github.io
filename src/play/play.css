@@ -213,16 +213,15 @@
   font-size: 1.3rem;
   color: var(--muted);
 }
-.play__rotate {
-  display: none;
-  margin: 10px 0 0;
+.play__anyway {
+  margin: 14px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
   font-size: 13px;
   color: var(--muted);
-}
-@media (orientation: portrait) and (max-width: 700px) {
-  .play__rotate {
-    display: block;
-  }
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 560px) {

@@ -22,6 +22,12 @@ const RECORD_KEY = "play-record";
 const DIFF_KEY = "play-difficulty";
 
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+/** Phones (either orientation) get a "bigger screen" note instead of the game.
+ *  Same rule as the hidden "Challenge me" button in Hero.css, plus the device screen size. */
+const PHONE_QUERY = "(max-width: 599px), (max-height: 500px) and (pointer: coarse)";
+const isPhone = () =>
+  typeof window !== "undefined" &&
+  (window.matchMedia(PHONE_QUERY).matches || Math.min(window.screen.width, window.screen.height) < 600);
 const readRecord = () => {
   try {
     return { wins: 0, losses: 0, ...JSON.parse(localStorage.getItem(RECORD_KEY) || "{}") };
@@ -36,7 +42,7 @@ export default function PlayApp() {
   const viewRef = useRef(null);
   const sayRef = useRef(() => {});
 
-  const [screen, setScreen] = useState("menu"); // menu | playing | over
+  const [screen, setScreen] = useState(() => (isPhone() ? "phone" : "menu")); // phone | menu | playing | over
   const [difficulty, setDifficulty] = useState(() => {
     try {
       return localStorage.getItem(DIFF_KEY) || "normal";
@@ -207,6 +213,7 @@ export default function PlayApp() {
   startRef.current = start;
 
   const playing = screen === "playing";
+  const inGame = playing || screen === "over";
 
   return (
     <div className={`play ${playing ? "is-playing" : ""}`}>
@@ -216,7 +223,7 @@ export default function PlayApp() {
         <a href="/" className="play__back">
           ← back to site
         </a>
-        {screen !== "menu" && (
+        {inGame && (
           <div className="play__score" aria-live="polite">
             <span>
               you <b>{score.you}</b>
@@ -227,7 +234,7 @@ export default function PlayApp() {
             </span>
           </div>
         )}
-        <span className="play__diff">{screen !== "menu" ? `${DIFFICULTY[difficulty].label} · first to ${points}` : ""}</span>
+        <span className="play__diff">{inGame ? `${DIFFICULTY[difficulty].label} · first to ${points}` : ""}</span>
       </header>
 
       {playing && yourServe && <p className="play__hint">your serve — swipe through the birdie</p>}
@@ -236,6 +243,22 @@ export default function PlayApp() {
         <span key={bubble.id} className="play__bubble" style={{ left: bubble.x, top: bubble.y }}>
           {bubble.text}
         </span>
+      )}
+
+      {screen === "phone" && (
+        <div className="play__panel card">
+          <h1 className="play__title">bring a bigger screen 🖥️</h1>
+          <p className="play__lead">
+            This game needs room for a whole court, so it's made for laptops, desktops and tablets. Challenge me from
+            one of those! In the meantime, the birdie on my homepage is very tappable.
+          </p>
+          <a href="/" className="btn btn--primary play__start">
+            back to the site
+          </a>
+          <button type="button" className="play__anyway" onClick={() => setScreen("menu")}>
+            play anyway
+          </button>
+        </div>
       )}
 
       {screen === "menu" && (
@@ -284,7 +307,6 @@ export default function PlayApp() {
               your record vs clarence: {record.wins}W – {record.losses}L
             </p>
           )}
-          <p className="play__rotate">tip: turn your phone sideways for a bigger court</p>
         </div>
       )}
 
