@@ -177,6 +177,9 @@ strong {
   white-space: nowrap;
 }
 
+/* "Skip to content" — for keyboard and screen-reader users. Fully hidden (not
+   just nudged off-screen, which iOS Safari can briefly reveal when the page
+   bounces) until someone tabs to it. Screen readers still announce it. */
 .skip-link {
   position: fixed;
   top: 12px;
@@ -186,11 +189,14 @@ strong {
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
-  transform: translateY(-200%);
-  transition: transform 0.2s;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
 }
 .skip-link:focus {
-  transform: none;
+  clip-path: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* ── Buttons & small UI ───────────────────────────────────────────────────── */

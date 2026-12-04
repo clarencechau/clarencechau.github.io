@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import site from "../site.config.js";
 import Icon from "./Icon.jsx";
-import { useScrolled } from "../lib/hooks.js";
+import { useHideOnScroll, useScrolled } from "../lib/hooks.js";
 import "./Nav.css";
 
 export default function Nav({ links, active, theme }) {
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled();
+  // Phones: tuck the bar away while scrolling down, bring it back on scroll up.
+  const hidden = useHideOnScroll() && !open;
   const { person, socials } = site;
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export default function Nav({ links, active, theme }) {
   }, [open]);
 
   return (
-    <header className={`nav ${scrolled || open ? "nav--solid" : ""} ${open ? "nav--open" : ""}`}>
+    <header className={`nav ${scrolled || open ? "nav--solid" : ""} ${open ? "nav--open" : ""} ${hidden ? "nav--hidden" : ""}`}>
       <div className="container nav__inner">
         <a href="#top" className="nav__brand" onClick={() => setOpen(false)}>
           <img src={person.avatar} alt="" width="32" height="32" />

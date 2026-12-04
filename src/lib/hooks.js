@@ -101,6 +101,46 @@ export function useScrolled(offset = 12) {
   return scrolled;
 }
 
+/**
+ * True while the visitor is scrolling down (on screens matching `query`), so a
+ * header can slide out of the way; false again as soon as they scroll up, or
+ * near the top of the page.
+ */
+export function useHideOnScroll(query = "(max-width: 860px)", { threshold = 8, topZone = 80 } = {}) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    let lastY = Math.max(0, window.scrollY);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(0, window.scrollY); // ignore iOS rubber-banding above the top
+      if (!mq.matches || y < topZone) {
+        setHidden(false);
+        lastY = y;
+        return;
+      }
+      const dy = y - lastY;
+      if (Math.abs(dy) < threshold) return; // ignore tiny jitters
+      setHidden(dy > 0);
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mq.addEventListener("change", update);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mq.removeEventListener("change", update);
+    };
+  }, [query, threshold, topZone]);
+  return hidden;
+}
+
 /* ── YouTube stats ──────────────────────────────────────────────────────── */
 
 export function getYouTubeId(url) {
