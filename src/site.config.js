@@ -35,6 +35,11 @@ const config = {
     animations: true,
   },
 
+  // ── Analytics ────────────────────────────────────────────────────────────
+  //  GoatCounter (no cookies). Dashboard: https://clarencechau.goatcounter.com
+  //  Set to null to turn it off.
+  analytics: { goatcounter: "clarencechau" },
+
   // ── SEO / browser tab ────────────────────────────────────────────────────
   meta: {
     title: "Clarence Chau — Software Engineer",
@@ -110,7 +115,7 @@ const config = {
     buttons: [
       { label: "See my work", href: "#experience", primary: true },
       { label: "Get in touch", href: "#contact" },
-      { label: "Challenge me 🏸", href: "/play/", variant: "challenge" },
+      { label: "Challenge me 🏸", href: "/play/", variant: "challenge", track: "click/challenge-me" },
     ],
   },
 

@@ -14,7 +14,7 @@ const faviconSvg = (initials, accent) =>
 function siteConfigHtml() {
   return {
     name: "site-config-html",
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
       const values = {
         TITLE: escapeHtml(site.meta.title),
         DESCRIPTION: escapeHtml(site.meta.description),
@@ -26,7 +26,16 @@ function siteConfigHtml() {
         DEFAULT_MODE: escapeHtml(site.theme.defaultMode),
         FAVICON: `data:image/svg+xml,${encodeURIComponent(faviconSvg(site.person.initials, site.theme.accent))}`,
       };
-      return html.replace(/%SITE_([A-Z0-9_]+)%/g, (m, key) => values[key] ?? m);
+      let out = html.replace(/%SITE_([A-Z0-9_]+)%/g, (m, key) => values[key] ?? m);
+      // GoatCounter analytics: production builds only (never while developing).
+      const gc = site.analytics?.goatcounter;
+      if (gc && !ctx.server) {
+        out = out.replace(
+          "</head>",
+          `    <script data-goatcounter="https://${gc}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n  </head>`,
+        );
+      }
+      return out;
     },
   };
 }

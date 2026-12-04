@@ -5,6 +5,7 @@ import Icon from "../components/Icon.jsx";
 import Socials from "../components/Socials.jsx";
 import Rich from "../lib/rich.jsx";
 import "./Contact.css";
+import { track } from "../lib/analytics.js";
 
 function CopyEmail({ email }) {
   const [copied, setCopied] = useState(false);
@@ -50,6 +51,7 @@ function ContactForm({ formId }) {
       });
       if (res.ok) {
         setStatus("sent");
+        track("contact/message-sent", "Contact form message sent");
         form.reset();
       } else {
         const data = await res.json().catch(() => ({}));

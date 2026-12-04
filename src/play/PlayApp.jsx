@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import site from "../site.config.js";
 import { createGame, DIFFICULTY } from "./engine.js";
 import { clarenceHead, drawScene, layout, loadPoses } from "./draw.js";
+import { track } from "../lib/analytics.js";
 import "./play.css";
 
 const cfg = site.play ?? {};
@@ -103,6 +104,8 @@ export default function PlayApp() {
         if (e.type === "whiff" && Math.random() < 0.4) sayRef.current(pickOne(QUIPS.whiff));
         if (e.type === "over") {
           const won = e.winner === "player";
+          const g = game.state;
+          track(`game/${won ? "win" : "loss"}/${DIFFICULTY[g.diffKey].label}/first-to-${g.pointsToWin}`, `Game ${won ? "won" : "lost"} (${DIFFICULTY[g.diffKey].label}, first to ${g.pointsToWin})`);
           setResult({ won, score: e.score, longestRally: e.longestRally });
           setRecord((r) => {
             const next = { ...r, [won ? "wins" : "losses"]: r[won ? "wins" : "losses"] + 1 };
@@ -208,6 +211,7 @@ export default function PlayApp() {
     setResult(null);
     setScreen("playing");
     gameRef.current.start(diff, pts);
+    track(`game/start/${DIFFICULTY[diff].label}/first-to-${pts}`, `Game started (${DIFFICULTY[diff].label}, first to ${pts})`);
     setTimeout(() => sayRef.current(pickOne(QUIPS.start)), 300);
   };
   startRef.current = start;
@@ -255,7 +259,14 @@ export default function PlayApp() {
           <a href="/" className="btn btn--primary play__start">
             back to the site
           </a>
-          <button type="button" className="play__anyway" onClick={() => setScreen("menu")}>
+          <button
+            type="button"
+            className="play__anyway"
+            onClick={() => {
+              track("game/phone-play-anyway", "Phone: chose to play anyway");
+              setScreen("menu");
+            }}
+          >
             play anyway
           </button>
         </div>

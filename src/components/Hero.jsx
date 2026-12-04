@@ -4,6 +4,7 @@ import Icon from "./Icon.jsx";
 import Rich from "../lib/rich.jsx";
 import Socials from "./Socials.jsx";
 import Shuttle from "./Shuttle.jsx";
+import { track } from "../lib/analytics.js";
 import "./Hero.css";
 
 function Backdrop() {
@@ -169,6 +170,7 @@ function useQuips(quips = []) {
   }, [quip]);
   const say = () => {
     if (!quips.length) return;
+    track("drawing/click", "Clicked the drawing", { once: true });
     setQuip({ text: quips[next.current % quips.length], id: Date.now() });
     next.current += 1;
   };
@@ -206,6 +208,7 @@ export default function Hero() {
                 key={b.label}
                 href={b.href}
                 className={`btn ${b.primary ? "btn--primary" : "btn--ghost"}${b.variant ? ` btn--${b.variant}` : ""}`}
+                {...(b.track && { "data-goatcounter-click": b.track, "data-goatcounter-title": b.label })}
               >
                 {b.label}
                 {b.primary && <Icon name="arrow-right" />}

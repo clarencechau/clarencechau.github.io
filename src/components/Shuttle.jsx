@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { track } from "../lib/analytics.js";
 import "./Shuttle.css";
 
 /**
@@ -280,6 +281,8 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie", to
       s.lastHit = now;
       s.hits += 1;
       setRally(s.hits);
+      track("birdie/hit", "Hit the homepage birdie", { once: true });
+      if (s.hits === 10) track("birdie/rally-10", "Homepage birdie: 10-hit rally", { once: true });
       setResult(null);
       setPlayed(true);
       thwack(s.x, s.y);
