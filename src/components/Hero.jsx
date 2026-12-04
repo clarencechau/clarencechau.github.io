@@ -254,7 +254,9 @@ export default function Hero() {
           </div>
         )}
       </div>
-      {hero.game !== false && <Shuttle boundsRef={heroRef} hint={hero.gameHint} />}
+      {hero.game !== false && (
+        <Shuttle boundsRef={heroRef} hint={hero.gameHint} touchHint={hero.gameHintTouch} />
+      )}
     </section>
   );
 }

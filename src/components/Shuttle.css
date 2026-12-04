@@ -96,6 +96,30 @@
 .shuttle__hint.is-hidden {
   opacity: 0;
 }
+.shuttle__arrow--down {
+  display: none;
+}
+/* Tablet/phone: the note sits right above the birdie, beside the chair. */
+.is-stacked .shuttle__hint {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  translate: -50% calc(-100% - 2px);
+  font-size: 1.2rem;
+  text-align: center;
+  white-space: normal;
+  width: 6.5em;
+}
+.is-stacked .shuttle__hint span {
+  margin-bottom: 0;
+  rotate: -5deg;
+}
+.is-stacked .shuttle__arrow {
+  display: none;
+}
+.is-stacked .shuttle__arrow--down {
+  display: block;
+}
 
 /* Rally counter */
 .shuttle__score {
@@ -126,8 +150,4 @@
   color: var(--accent-2-text);
 }
 
-@media (max-width: 560px) {
-  .shuttle__hint {
-    font-size: 1.25rem;
-  }
-}
+

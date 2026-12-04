@@ -1,4 +1,6 @@
 .hero {
+  /* Quick taps on the birdie shouldn't trigger double-tap zoom. */
+  touch-action: manipulation;
   position: relative;
   display: flex;
   align-items: center;

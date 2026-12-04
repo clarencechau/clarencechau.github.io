@@ -97,6 +97,7 @@ const config = {
     /** The hittable shuttlecock in the hero. Set game: false to remove it. */
     game: true,
     gameHint: "psst… hit the birdie",
+    gameHintTouch: "psst… tap the birdie!",
     /** Let visitors grab the floating cards and move them around (double-click resets). */
     draggableHighlights: true,
     /** Floating cards around the hero photo (up to 4 have preset spots). */

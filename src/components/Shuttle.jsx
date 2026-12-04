@@ -9,11 +9,13 @@ import "./Shuttle.css";
  * so it leaves the "racket" fast, slows sharply, and floats down cork-first.
  */
 
-// Tuned so a good swing climbs ~450px and hangs long enough to hit again.
-// (Max height ≈ (TERMINAL²/GRAVITY)/2 · ln(1 + v₀²/TERMINAL²).)
-const GRAVITY = 1150; // px/s²
-const TERMINAL = 650; // px/s — shuttles fall slowly
-const DRAG = GRAVITY / (TERMINAL * TERMINAL);
+// Max height of a hit ≈ (TERMINAL²/GRAVITY)/2 · ln(1 + v₀²/TERMINAL²).
+// Mouse: a good swing climbs ~450px and hangs long enough to hit again.
+// Touch: floatier, so there's time to tap it again with a finger.
+const PHYSICS = {
+  mouse: { gravity: 1150, terminal: 650 }, // px/s², px/s
+  touch: { gravity: 900, terminal: 420 },
+};
 const RADIUS = 34; // hit radius, px
 const LENGTH = 58; // drawn length of the shuttle, px
 const MAX_SPEED = 2700;
@@ -75,7 +77,7 @@ function ShuttleDoodle() {
   );
 }
 
-export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) {
+export default function Shuttle({ boundsRef, hint = "psst… hit the birdie", touchHint = "psst… tap the birdie!" }) {
   const layerRef = useRef(null);
   const shuttleRef = useRef(null);
   const trailRef = useRef(null);
@@ -88,12 +90,15 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
   const [result, setResult] = useState(null);
   const [best, setBest] = useState(0);
   const [played, setPlayed] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [stacked, setStacked] = useState(false);
 
   // Decide on the client: no game for reduced-motion visitors.
   useEffect(() => {
     const b = readBest();
     bestRef.current = b;
     setBest(b);
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
     setEnabled(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
@@ -115,15 +120,21 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
       resting: true, hits: 0, lastHit: 0,
       trail: [], w: 0, h: 0, floor: 0, ceil: 0,
       px: null, py: null, pt: 0, pvx: 0, pvy: 0,
-      raf: 0, last: 0,
+      raf: 0, last: 0, tapHit: 0,
+      stacked: false,
     });
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const { gravity: GRAVITY, terminal } = coarse ? PHYSICS.touch : PHYSICS.mouse;
+    const DRAG = GRAVITY / (terminal * terminal);
+    const stackedQuery = window.matchMedia("(max-width: 1199px)");
 
     const navHeight = () =>
       parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 0;
 
-    // Where the shuttle stands when nobody's playing: between the columns on
-    // desktop, bottom-right on smaller screens.
-    const restX = () => (s.w >= 1200 ? s.w * 0.5 : s.w - Math.min(80, s.w * 0.18));
+    // Where the shuttle stands when nobody's playing. Desktop: on the floor
+    // between the two columns. Tablet/phone (drawing on top): on the drawing's
+    // "ground", next to the chair, so it's visible without scrolling.
+    s.restX = 0;
 
     const render = () => {
       el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.angle}deg)`;
@@ -132,20 +143,33 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
     };
 
     const placeHint = () => {
-      if (hintRef.current) hintRef.current.style.transform = `translate(${restX()}px, ${s.floor - LENGTH * 0.5}px)`;
+      if (hintRef.current) hintRef.current.style.transform = `translate(${s.restX}px, ${s.floor - LENGTH * 0.5}px)`;
     };
 
     const layout = () => {
       const r = hero.getBoundingClientRect();
       s.w = r.width;
       s.h = r.height;
-      s.floor = r.height - 22 - LENGTH / 2;
       s.ceil = navHeight() + RADIUS;
+      const photo = stackedQuery.matches ? hero.querySelector(".hero__visual--drawing .hero__photo") : null;
+      s.stacked = Boolean(photo);
+      if (photo) {
+        // The court is the drawing: land on its ground line, rest left of the chair.
+        const p = photo.getBoundingClientRect();
+        const top = p.top - r.top;
+        s.floor = top + p.height * 0.92 - LENGTH / 2;
+        s.restX = Math.max(RADIUS + 10, p.left - r.left + p.width * 0.08);
+      } else {
+        s.floor = r.height - 22 - LENGTH / 2;
+        s.restX = s.w * 0.5;
+      }
+      setStacked(s.stacked);
       if (s.resting) {
-        s.x = restX();
+        s.x = s.restX;
         s.y = s.floor;
       } else {
         s.x = Math.min(Math.max(s.x, RADIUS), s.w - RADIUS);
+        s.y = Math.min(s.y, s.floor);
       }
       placeHint();
       render();
@@ -295,9 +319,20 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
     const onDown = (e) => {
       const [x, y] = local(e);
       const now = performance.now();
-      if (Math.hypot(x - s.x, y - s.y) > RADIUS * 1.5 || now - s.lastHit < COOLDOWN) return;
-      const towardMiddle = (s.w / 2 - s.x) * 0.9;
-      hit(towardMiddle + (Math.random() - 0.5) * 500, -1700 - Math.random() * 400, now);
+      // Fingers are big and the shuttle moves: give touch a much larger target.
+      const reach = RADIUS * (e.pointerType === "touch" ? 2.4 : 1.5);
+      if (Math.hypot(x - s.x, y - s.y) > reach || now - s.lastHit < COOLDOWN) return;
+      const towardMiddle = (s.w / 2 - s.x) * (s.stacked ? 0.6 : 0.9);
+      s.tapHit = now;
+      hit(towardMiddle + (Math.random() - 0.5) * (s.stacked ? 300 : 500), -1700 - Math.random() * 400, now);
+    };
+    // A tap on the shuttle shouldn't also click whatever is underneath it
+    // (e.g. make the drawing talk).
+    const onClickCapture = (e) => {
+      if (performance.now() - s.tapHit < 500) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
     };
 
     layout();
@@ -306,7 +341,11 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
     hero.addEventListener("pointermove", onMove);
     hero.addEventListener("pointerleave", onLeave);
     hero.addEventListener("pointerdown", onDown);
+    hero.addEventListener("click", onClickCapture, true);
+    stackedQuery.addEventListener("change", layout);
     return () => {
+      stackedQuery.removeEventListener("change", layout);
+      hero.removeEventListener("click", onClickCapture, true);
       ro.disconnect();
       hero.removeEventListener("pointermove", onMove);
       hero.removeEventListener("pointerleave", onLeave);
@@ -317,19 +356,23 @@ export default function Shuttle({ boundsRef, hint = "psst… hit the birdie" }) 
 
   if (!enabled) return null;
 
-  const hintText = best > 0 ? `best rally: ${best} — beat it?` : hint;
+  const hintText = best > 0 ? `best rally: ${best} — beat it?` : touch ? touchHint : hint;
 
   return (
-    <div ref={layerRef} className="shuttle-layer" aria-hidden="true">
+    <div ref={layerRef} className={`shuttle-layer${stacked ? " is-stacked" : ""}`} aria-hidden="true">
       <svg className="shuttle__trail-svg">
         <polyline ref={trailRef} className="shuttle__trail" points="" />
       </svg>
 
       <div ref={hintRef} className={`shuttle__hint${played ? " is-hidden" : ""}`}>
         <span>{hintText}</span>
-        <svg viewBox="0 0 60 60" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <svg className="shuttle__arrow" viewBox="0 0 60 60" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <path d="M8 6 C 30 6, 46 18, 44 44" />
           <path d="M34 36 L44 46 L52 34" />
+        </svg>
+        <svg className="shuttle__arrow shuttle__arrow--down" viewBox="0 0 30 40" width="22" height="30" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M12 3 C 18 14, 9 22, 15 35" />
+          <path d="M8 28 L15 36 L22 29" />
         </svg>
       </div>
 
