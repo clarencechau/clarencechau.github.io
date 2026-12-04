@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Challenge Clarence 🏸 — can you beat a former #1 in Canada?</title>
+    <meta name="description" content="A quick game of badminton against Clarence Chau, former #1 in Canada for men's doubles. Swipe to hit. First to 11." />
+    <meta name="theme-color" content="%SITE_ACCENT%" />
+
+    <link rel="icon" type="image/svg+xml" href="%SITE_FAVICON%" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Challenge Clarence 🏸" />
+    <meta property="og:description" content="Can you beat a former #1 in Canada at badminton? Swipe to hit. First to 11." />
+    <meta property="og:url" content="%SITE_URL%/play/" />
+    <meta property="og:image" content="%SITE_IMAGE%" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+      :root { --accent: %SITE_ACCENT%; --accent-2: %SITE_ACCENT_2%; }
+      html, body { margin: 0; height: 100%; }
+    </style>
+  </head>
+  <body class="play-body">
+    <noscript>You need to enable JavaScript to play.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/play/main.jsx"></script>
+  </body>
+</html>

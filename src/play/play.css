@@ -1,0 +1,240 @@
+/* "Challenge Clarence" game page */
+
+.play-body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.play {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.play__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none; /* swipes are swings here, not scrolls */
+}
+.play.is-playing .play__canvas {
+  cursor: none; /* the racket is your cursor */
+}
+
+/* top bar */
+.play__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 20px 0;
+  pointer-events: none;
+}
+.play__bar > * {
+  pointer-events: auto;
+}
+.play__back {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-2);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: color-mix(in oklab, var(--bg-elev) 75%, transparent);
+  backdrop-filter: blur(8px);
+}
+.play__back:hover {
+  color: var(--accent-text);
+  border-color: var(--accent-border);
+}
+.play__score {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 4px 20px 6px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent) 18%, transparent);
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.play__score b {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.play__score-sep {
+  color: var(--accent-2);
+}
+.play__diff {
+  justify-self: end;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+
+.play__hint {
+  position: absolute;
+  left: 25%;
+  top: 22%;
+  translate: -50% 0;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  color: var(--accent);
+  rotate: -3deg;
+  pointer-events: none;
+  animation: play-fade 0.4s ease both;
+}
+
+/* Clarence's speech bubble */
+.play__bubble {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -100%;
+  max-width: 15em;
+  padding: 8px 14px 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 18px 18px 18px 4px;
+  background: var(--bg-elev);
+  box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent) 18%, transparent);
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  line-height: 1.1;
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: play-pop 0.3s var(--ease) both, play-fade 0.3s ease 1.9s reverse forwards;
+}
+
+/* menu / results panel */
+.play__panel {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100svh - 120px);
+  overflow: auto;
+  padding: 28px 28px 22px;
+  text-align: center;
+  animation: play-pop 0.35s var(--ease) both;
+}
+.play__title {
+  margin: 0 0 10px;
+  font-family: var(--font-hand);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+.play__lead {
+  margin: 0 0 20px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.play__final {
+  margin: 0 0 6px;
+  font-family: var(--font-hand);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+.play__levels {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-subtle);
+}
+.play__level {
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  transition: background-color 0.2s, color 0.2s;
+}
+.play__level.is-active {
+  background: var(--bg-elev);
+  color: var(--accent-text);
+  box-shadow: var(--shadow);
+}
+.play__start {
+  display: flex;
+  width: 100%;
+}
+.play__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.play__record {
+  margin: 16px 0 0;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+.play__rotate {
+  display: none;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  .play__rotate {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .play__bar {
+    grid-template-columns: auto 1fr;
+    padding-inline: 12px;
+  }
+  .play__diff {
+    display: none;
+  }
+  .play__score {
+    justify-self: end;
+    font-size: 1.2rem;
+    padding: 2px 14px 4px;
+  }
+  .play__score b {
+    font-size: 1.5rem;
+  }
+  .play__level {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+
+@keyframes play-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+@keyframes play-fade {
+  from {
+    opacity: 0;
+  }
+}

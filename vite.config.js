@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import site from "./src/site.config.js";
@@ -35,5 +36,14 @@ export default defineConfig({
   // Accept both the new Vite prefix and the old Create-React-App one,
   // so an existing .env with REACT_APP_YOUTUBE_API_KEY keeps working.
   envPrefix: ["VITE_", "REACT_APP_"],
-  build: { outDir: "dist" },
+  build: {
+    outDir: "dist",
+    // Two pages: the site itself and the badminton game at /play/.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        play: fileURLToPath(new URL("./play/index.html", import.meta.url)),
+      },
+    },
+  },
 });

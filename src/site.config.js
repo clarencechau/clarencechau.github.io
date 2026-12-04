@@ -110,7 +110,27 @@ const config = {
     buttons: [
       { label: "See my work", href: "#experience", primary: true },
       { label: "Get in touch", href: "#contact" },
+      { label: "Challenge me 🏸", href: "/play/" },
     ],
+  },
+
+  // ── "Challenge me" badminton game (clarencechau.com/play/) ───────────────
+  play: {
+    pointsToWin: 11,
+    /** Things you say during a game (one is picked at random). */
+    quips: {
+      start: ["ready when you are", "don't go easy on me", "loser buys bubble tea"],
+      cpuPoint: ["too easy 😌", "ex-#1 in canada, remember?", "gotta be quicker than that", "that's what i do at nationals"],
+      playerPoint: ["ok ok, nice shot", "lucky…", "wow. respect 🫡", "didn't see that coming"],
+      smash: ["SMASH 💥", "had to 😤"],
+      whiff: ["…i meant to do that", "sun was in my eyes"],
+      cpuWin: ["gg! rematch?", "good game — come back stronger"],
+      playerWin: ["you actually beat me?! gg 🤝", "ok you're good. very good."],
+    },
+    /** Pose artwork for your character (transparent PNGs, feet at the bottom).
+     *  Leave out to use the built-in doodle. e.g.
+     *  poses: { ready: "/images/play/ready.png", high: "/images/play/high.png", low: "/images/play/low.png" } */
+    poses: null,
   },
 
   // ── About ────────────────────────────────────────────────────────────────
