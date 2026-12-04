@@ -1,0 +1,135 @@
+/* The hero shuttlecock mini-game (see Shuttle.jsx). */
+
+.shuttle-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.shuttle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 58px;
+  height: 36px;
+  margin: -18px 0 0 -29px; /* rotate around the middle */
+  color: var(--accent);
+  will-change: transform;
+}
+.shuttle__svg {
+  display: block;
+  overflow: visible;
+}
+.shuttle__skirt {
+  fill: var(--bg-elev);
+}
+.shuttle__cork {
+  fill: var(--accent-2);
+  stroke: var(--accent);
+}
+
+.shuttle__trail-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.shuttle__trail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 9;
+  opacity: 0.45;
+}
+
+/* Little ink "thwack" where the shuttle was hit */
+.shuttle__pop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--accent-2) 0 5deg, transparent 5deg 30deg);
+  mask: radial-gradient(circle, transparent 42%, #000 43% 70%, transparent 71%);
+  -webkit-mask: radial-gradient(circle, transparent 42%, #000 43% 70%, transparent 71%);
+  animation: shuttle-pop 0.45s ease-out forwards;
+}
+@keyframes shuttle-pop {
+  from {
+    scale: 0.4;
+    opacity: 1;
+  }
+  to {
+    scale: 1.5;
+    opacity: 0;
+  }
+}
+
+/* "psst… hit the birdie" margin note */
+.shuttle__hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  translate: calc(-100% - 14px) calc(-100% + 10px);
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: opacity 0.4s ease;
+}
+.shuttle__hint span {
+  rotate: -4deg;
+  margin-bottom: 30px;
+}
+.shuttle__hint svg {
+  color: var(--accent-2);
+}
+.shuttle__hint.is-hidden {
+  opacity: 0;
+}
+
+/* Rally counter */
+.shuttle__score {
+  position: absolute;
+  top: calc(var(--nav-height) + 14px);
+  left: 50%;
+  translate: -50% -8px;
+  padding: 4px 16px 6px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent) 18%, transparent);
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: var(--accent);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease, translate 0.3s var(--ease);
+}
+.shuttle__score[data-show] {
+  opacity: 1;
+  translate: -50% 0;
+}
+.shuttle__score b {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent-2-text);
+}
+
+@media (max-width: 560px) {
+  .shuttle__hint {
+    font-size: 1.25rem;
+  }
+}

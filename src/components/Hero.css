@@ -126,6 +126,50 @@
 .hero__visual--drawing:hover .hero__photo {
   transform: none;
 }
+
+/* Click the drawing → a speech bubble (hero.quips) */
+.hero__photo.is-talkative {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hero__photo.is-talkative:focus-visible {
+  outline-offset: -12px;
+  border-radius: 24px;
+}
+.hero__bubble {
+  position: absolute;
+  z-index: 3;
+  top: 12%;
+  right: 60%;
+  max-width: 13em;
+  padding: 8px 14px 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 18px 18px 4px 18px;
+  background: var(--bg-elev);
+  box-shadow: 2px 3px 0 color-mix(in oklab, var(--accent) 18%, transparent);
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  line-height: 1.1;
+  color: var(--text);
+  text-align: center;
+  rotate: -3deg;
+  transform-origin: 100% 100%;
+  animation: bubble-in 0.35s var(--ease) both, bubble-out 0.3s ease 2.5s forwards;
+  pointer-events: none;
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes bubble-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
 /* On a dark page the paper can't blend in, so frame it like a sketchbook page. */
 [data-theme="dark"] .hero__visual--drawing .hero__photo img,
 [data-theme="dark"] .hero__visual--drawing .hero__photo video {

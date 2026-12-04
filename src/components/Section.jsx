@@ -13,7 +13,7 @@ export default function Section({ id, index, eyebrow, title, aside, className = 
               {eyebrow}
             </p>
             <h2 className="section__title">
-              <Rich text={title} />
+              <Rich text={title} underline="double" />
             </h2>
           </div>
           {aside}

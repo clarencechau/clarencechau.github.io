@@ -1,0 +1,74 @@
+/* Hand-drawn ink annotations (see Ink.jsx). */
+
+.ink {
+  position: relative;
+  display: inline-block;
+  z-index: 0; /* own layer, so highlights can sit behind the text */
+  --ink: var(--accent);
+}
+
+.ink__svg {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink__svg path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  /* Hidden until drawn: Chrome paints a dot for a zero-length dash with round caps. */
+  opacity: 0;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.55, 0.1, 0.25, 1), opacity 0s linear;
+}
+.ink.is-drawn .ink__svg path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* Where each mark sits around its text */
+.ink--underline .ink__svg {
+  left: -1%;
+  width: 102%;
+  bottom: -0.22em;
+  height: 0.32em;
+}
+.ink--double .ink__svg {
+  left: -3%;
+  width: 106%;
+  bottom: -0.32em;
+  height: 0.42em;
+}
+/* Circles get a little breathing room so they don't run over neighbouring words. */
+.ink--circle {
+  margin-inline: 0.14em;
+}
+.ink--circle .ink__svg {
+  top: -0.18em;
+  left: -0.26em;
+  height: calc(100% + 0.32em);
+  width: calc(100% + 0.52em);
+}
+.ink--highlight .ink__svg {
+  z-index: -1;
+  /* inset by roughly the round cap, so the marker ends just past the word */
+  left: 0.16em;
+  width: calc(100% - 0.32em);
+  top: 0.12em;
+  height: calc(100% - 0.12em);
+  stroke: color-mix(in oklab, var(--ink) 34%, transparent);
+}
+.ink--highlight {
+  --ink: var(--accent-2);
+}
+.ink--highlight .ink__svg path {
+  transition-duration: 0.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink__svg path {
+    transition: none;
+  }
+}

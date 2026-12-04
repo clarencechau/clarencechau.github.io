@@ -3,6 +3,7 @@ import site from "../site.config.js";
 import Icon from "./Icon.jsx";
 import Rich from "../lib/rich.jsx";
 import Socials from "./Socials.jsx";
+import Shuttle from "./Shuttle.jsx";
 import "./Hero.css";
 
 function Backdrop() {
@@ -157,9 +158,28 @@ function HighlightCard({ highlight, index, draggable, boundsRef }) {
   );
 }
 
+/** Click the drawing and he says something (lines come from hero.quips). */
+function useQuips(quips = []) {
+  const [quip, setQuip] = useState(null);
+  const next = useRef(0);
+  useEffect(() => {
+    if (!quip) return;
+    const t = setTimeout(() => setQuip(null), 2800);
+    return () => clearTimeout(t);
+  }, [quip]);
+  const say = () => {
+    if (!quips.length) return;
+    setQuip({ text: quips[next.current % quips.length], id: Date.now() });
+    next.current += 1;
+  };
+  return [quip, say];
+}
+
 export default function Hero() {
   const { hero, person } = site;
   const heroRef = useRef(null);
+  const [quip, say] = useQuips(hero.quips);
+  const talkative = Boolean(hero.quips?.length);
 
   return (
     <section id="top" className="hero" ref={heroRef}>
@@ -199,8 +219,28 @@ export default function Hero() {
 
         {hero.image && (
           <div className={`hero__visual hero__visual--${hero.imageStyle ?? "photo"}`}>
-            <div className="hero__photo" style={hero.imageAspect ? { aspectRatio: hero.imageAspect } : undefined}>
+            <div
+              className={`hero__photo${talkative ? " is-talkative" : ""}`}
+              style={hero.imageAspect ? { aspectRatio: hero.imageAspect } : undefined}
+              {...(talkative && {
+                role: "button",
+                tabIndex: 0,
+                "aria-label": `Say hi to ${person.firstName}`,
+                onClick: say,
+                onKeyDown: (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    say();
+                  }
+                },
+              })}
+            >
               <HeroMedia hero={hero} />
+              {quip && (
+                <span key={quip.id} className="hero__bubble" role="status">
+                  {quip.text}
+                </span>
+              )}
             </div>
             {hero.highlights?.map((h, i) => (
               <HighlightCard
@@ -214,6 +254,7 @@ export default function Hero() {
           </div>
         )}
       </div>
+      {hero.game !== false && <Shuttle boundsRef={heroRef} hint={hero.gameHint} />}
     </section>
   );
 }

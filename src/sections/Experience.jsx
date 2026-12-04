@@ -11,7 +11,7 @@ export default function Experience({ id, index }) {
     <Section id={id} index={index} eyebrow={e.eyebrow} title={e.title}>
       <ol className="timeline">
         {e.items.map((job) => (
-          <li key={`${job.company}-${job.role}`} className="job reveal">
+          <li key={`${job.company}-${job.role}-${job.team ?? ""}`} className="job reveal">
             <div className="job__logo">
               {job.logo ? <img src={job.logo} alt="" loading="lazy" /> : <span>{job.company[0]}</span>}
             </div>

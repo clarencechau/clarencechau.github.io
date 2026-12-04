@@ -5,6 +5,9 @@
  *
  *  • Text supports light markup:  *accent*  → highlighted in your accent color
  *                                 **bold**  → bold
+ *                       __underline__  → hand-drawn ink underline
+ *                          ((circle))  → hand-drawn ink circle
+ *                       ==highlight==  → hand-drawn marker highlight
  *  • Images live in /public/images and are referenced as "/images/…"
  *  • Icons are referenced by name. See src/components/Icon.jsx for the list
  *    (e.g. "github", "linkedin", "react", "typescript", "trophy", "code"…).
@@ -68,7 +71,7 @@ const config = {
   // ── Hero (top of the page) ───────────────────────────────────────────────
   hero: {
     greeting: "Hi, I'm Clarence 👋",
-    headline: "Software engineer & *professional* badminton player.",
+    headline: "Software engineer & *professional* __badminton player.__",
     tagline:
       "I build full-stack products at Shopify with Ruby, React and GraphQL — and spend the rest of my time chasing shuttles across Canada and beyond.",
     /** Optional looping video shown instead of the photo (muted, autoplay).
@@ -83,6 +86,17 @@ const config = {
     imageAspect: "3 / 4",
     /** Which part of the photo to keep when it's cropped to the frame (CSS object-position). */
     imagePosition: "50% 50%",
+    /** Click the drawing and it says one of these (in order). Remove to turn off. */
+    quips: [
+      "hi! 👋 thanks for stopping by",
+      "ex-#1 in canada 🏸",
+      "currently writing tax code at shopify",
+      "psst… the birdie is hittable",
+      "ok, back to my drink",
+    ],
+    /** The hittable shuttlecock in the hero. Set game: false to remove it. */
+    game: true,
+    gameHint: "psst… hit the birdie",
     /** Let visitors grab the floating cards and move them around (double-click resets). */
     draggableHighlights: true,
     /** Floating cards around the hero photo (up to 4 have preset spots). */
@@ -102,11 +116,11 @@ const config = {
   about: {
     nav: "About",
     eyebrow: "about",
-    title: "A little about me",
-    lead: "Software engineer with a passion for designing and programming *full-stack* websites and applications.",
+    title: "A little about __me__",
+    lead: "Software engineer with a passion for designing and programming ==full-stack== websites and applications.",
     paragraphs: [
       "Hello! I'm Clarence, a Software Engineer at Shopify based in Toronto, Ontario, currently working with Ruby, React, and GraphQL. I am also a student at the University of Toronto, pursuing a degree in Computer Science, Mathematics, and Statistics.",
-      "But there's more to me than just academics and coding. On the athletic side, I'm a professional badminton player. I've had the privilege of representing Canada on the junior national team and was formerly ranked **#1 in Canada** for Men's Doubles.",
+      "But there's more to me than just academics and coding. On the athletic side, I'm a professional badminton player. I've had the privilege of representing Canada on the junior national team and was formerly ranked ((**#1 in Canada**)) for Men's Doubles.",
       "Both my academic and athletic experiences have armed me with qualities like discipline, punctuality, and leadership, and I'm eager to bring them into any team setting.",
     ],
     /** Quick facts shown as small cards. */
@@ -147,7 +161,7 @@ const config = {
   experience: {
     nav: "Experience",
     eyebrow: "experience",
-    title: "Where I've worked",
+    title: "Where I've __worked__",
     items: [
       {
         role: "Software Engineer",
@@ -211,7 +225,7 @@ const config = {
   projects: {
     nav: "Projects",
     eyebrow: "projects",
-    title: "Things I've built",
+    title: "Things I've __built__",
     items: [
       {
         name: "GoTourney",
@@ -262,7 +276,7 @@ const config = {
   athletics: {
     nav: "Badminton",
     eyebrow: "on the court",
-    title: "Badminton has always been a big part of my life",
+    title: "Badminton has always been a ((big part)) of my life",
     intro:
       "Having been a top national athlete since the age of 13, I've gained so much competitive experience, friends, and transferable skills from this sport.",
     outro:
@@ -287,7 +301,7 @@ const config = {
   videos: {
     nav: "Videos",
     eyebrow: "youtube",
-    title: "Vlogging the journey",
+    title: "Vlogging the __journey__",
     channelUrl: "https://www.youtube.com/@clarencechauu",
     /** "views" = most-viewed first, using live counts (falls back to the order below);
      *  "manual" = always use the order below. */
@@ -328,7 +342,7 @@ const config = {
   contact: {
     nav: "Contact",
     eyebrow: "contact",
-    title: "Let's connect",
+    title: "Let's __connect__",
     blurb:
       "Feel free to shoot me a quick message — I'm always happy to meet new people and explore new opportunities. Thanks for visiting! 😊",
     /** Your Formspree form ID (https://formspree.io). Set to null to hide the form. */
