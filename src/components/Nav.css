@@ -12,6 +12,22 @@
   transition: background-color 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease,
     transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease, visibility 0s linear 0s;
 }
+/* iPhone Safari draws the page under the status bar, i.e. above the top of the
+   viewport. Carry the bar's background up there too, so content scrolling
+   behind the Dynamic Island doesn't peek out above the bar. It sits above the
+   screen, so it's invisible everywhere else. */
+.nav::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 160px;
+  background: inherit;
+  -webkit-backdrop-filter: inherit;
+  backdrop-filter: inherit;
+  pointer-events: none;
+}
 /* Tucked away while scrolling down on phones (see useHideOnScroll). It slides
    up and fades out together: Safari draws page content under the status bar,
    so a bar that only slides up stays visible there until it's switched off. */
